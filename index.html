@@ -1,0 +1,538 @@
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CAIBARAS - Multiplicación</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&family=Fredoka:wght@400;600&display=swap');
+        
+        :root {
+            --primary: #FF6B6B;
+            --secondary: #4ECDC4;
+            --accent: #FFD93D;
+            --background: #FFF8E7;
+            --text: #2C3E50;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background: linear-gradient(to bottom, #FFF8E7, #F0E68C);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        .capibara-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('https://picsum.photos/id/1015/1920/1080') center/cover no-repeat;
+            opacity: 0.12;
+            z-index: -1;
+            pointer-events: none;
+        }
+        
+        .corner-capibaras {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            pointer-events: none;
+        }
+        
+        .corner {
+            position: absolute;
+            width: 180px;
+            height: 180px;
+            background: url('https://picsum.photos/id/201/180/180') center/cover no-repeat;
+            border-radius: 50%;
+            box-shadow: 0 0 30px rgba(255, 107, 107, 0.4);
+            z-index: 3;
+        }
+        
+        .corner-top-left { top: 30px; left: 30px; transform: rotate(-15deg); }
+        .corner-top-right { top: 30px; right: 30px; transform: rotate(15deg); }
+        .corner-bottom-left { bottom: 30px; left: 30px; transform: rotate(15deg); }
+        .corner-bottom-right { bottom: 30px; right: 30px; transform: rotate(-15deg); }
+        
+        .header {
+            text-align: center;
+            padding: 25px 20px 15px;
+            background: linear-gradient(135deg, #FF6B6B, #4ECDC4);
+            color: white;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            position: relative;
+            z-index: 10;
+        }
+        
+        .header h1 {
+            font-family: 'Comic Neue', cursive;
+            font-size: 2.8rem;
+            text-shadow: 4px 4px 0 #2C3E50;
+            margin-bottom: 8px;
+        }
+        
+        .subtitle {
+            font-size: 1.4rem;
+            opacity: 0.95;
+            margin: 0;
+        }
+        
+        .game-container {
+            max-width: 520px;
+            margin: 30px auto;
+            background: white;
+            border-radius: 25px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+            overflow: hidden;
+            position: relative;
+            z-index: 10;
+        }
+        
+        .game-board {
+            padding: 25px 20px 30px;
+            text-align: center;
+        }
+        
+        .avatar {
+            font-size: 4.5rem;
+            margin-bottom: 15px;
+            animation: pop 1.2s infinite;
+        }
+        
+        @keyframes pop {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+        }
+        
+        .question {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #2C3E50;
+            margin: 20px 0;
+            padding: 15px;
+            background: #FFF8E7;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+        
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+            max-width: 340px;
+            margin: 0 auto;
+        }
+        
+        .answer-btn {
+            font-size: 1.4rem;
+            font-weight: 600;
+            padding: 18px 10px;
+            background: linear-gradient(#FF6B6B, #FF8A8A);
+            color: white;
+            border: none;
+            border-radius: 18px;
+            box-shadow: 0 8px 0 #D93A3A;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        
+        .answer-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 4px 0 #D93A3A;
+        }
+        
+        .answer-btn:hover {
+            transform: scale(1.05);
+        }
+        
+        .feedback {
+            margin: 25px 0;
+            font-size: 1.4rem;
+            min-height: 48px;
+            font-weight: 600;
+            text-align: center;
+        }
+        
+        .feedback.correct {
+            color: #4ECDC4;
+            animation: bounce 0.6s;
+        }
+        
+        .feedback.wrong {
+            color: #FF6B6B;
+            animation: shake 0.5s;
+        }
+        
+        .hearts {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            font-size: 2.2rem;
+            margin: 15px 0;
+        }
+        
+        .level-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin: 15px 0;
+            padding: 12px;
+            background: #FFF8E7;
+            border-radius: 15px;
+        }
+        
+        .progress {
+            width: 100%;
+            height: 18px;
+            background: #E0E0E0;
+            border-radius: 999px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #FF6B6B, #4ECDC4);
+            width: 0%;
+            transition: width 0.4s;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 15px;
+            font-size: 0.9rem;
+            color: #666;
+            background: #FFF8E7;
+            border-top: 3px solid #4ECDC4;
+        }
+        
+        .next-btn {
+            margin-top: 20px;
+            background: linear-gradient(#4ECDC4, #45B7B0);
+            color: white;
+            border: none;
+            padding: 14px 40px;
+            font-size: 1.3rem;
+            border-radius: 50px;
+            box-shadow: 0 10px 0 #2E9B96;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .next-btn:active {
+            transform: translateY(6px);
+            box-shadow: 0 4px 0 #2E9B96;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+        
+        .correct {
+            animation: bounce 0.6s;
+        }
+    </style>
+</head>
+<body>
+    <div class="capibara-bg"></div>
+    
+    <!-- Capibaras en las esquinas -->
+    <div class="corner-capibaras">
+        <div class="corner corner-top-left"></div>
+        <div class="corner corner-top-right"></div>
+        <div class="corner corner-bottom-left"></div>
+        <div class="corner corner-bottom-right"></div>
+    </div>
+
+    <div class="header">
+        <h1>CAIBARAS</h1>
+        <p class="subtitle">¡Multiplicación con tu capibara favorita!</p>
+    </div>
+
+    <div class="game-container">
+        <div class="game-board">
+            <!-- Avatar Capi -->
+            <div id="avatar" class="avatar">🦫</div>
+            
+            <!-- Nombre del juego -->
+            <h2 style="font-size: 2rem; margin-bottom: 10px; color: #FF6B6B;">Nivel <span id="level-number">1</span>/10</h2>
+            
+            <!-- Pregunta -->
+            <div id="question" class="question"></div>
+            
+            <!-- Botones de respuesta -->
+            <div id="answers" class="buttons"></div>
+            
+            <!-- Feedback -->
+            <div id="feedback" class="feedback"></div>
+            
+            <!-- Corazones -->
+            <div id="hearts" class="hearts"></div>
+            
+            <!-- Nivel info -->
+            <div class="level-info">
+                <span>Monedas: <span id="coins">0</span></span>
+                <span>Corazones: <span id="hearts-count">0</span>/5</span>
+            </div>
+            
+            <!-- Barra de progreso -->
+            <div class="progress">
+                <div id="progress-bar" class="progress-bar" style="width: 10%;"></div>
+            </div>
+            
+            <!-- Botón siguiente -->
+            <button id="next-level" class="next-btn" style="display: none;">¡Siguiente Nivel! 🦫💕</button>
+        </div>
+    </div>
+
+    <div class="footer">
+        Copyright 2026. Propiedad de Ciralu Alandia. All rights reserved.
+    </div>
+
+    <script>
+        // Datos de las tablas (1 a 10)
+        const tables = [
+            { name: "Tabla de 1", numbers: [1,2,3,4,5,6,7,8,9,10] },
+            { name: "Tabla de 2", numbers: [2,4,6,8,10,12,14,16,18,20] },
+            { name: "Tabla de 3", numbers: [3,6,9,12,15,18,21,24,27,30] },
+            { name: "Tabla de 4", numbers: [4,8,12,16,20,24,28,32,36,40] },
+            { name: "Tabla de 5", numbers: [5,10,15,20,25,30,35,40,45,50] },
+            { name: "Tabla de 6", numbers: [6,12,18,24,30,36,42,48,54,60] },
+            { name: "Tabla de 7", numbers: [7,14,21,28,35,42,49,56,63,70] },
+            { name: "Tabla de 8", numbers: [8,16,24,32,40,48,56,64,72,80] },
+            { name: "Tabla de 9", numbers: [9,18,27,36,45,54,63,72,81,90] },
+            { name: "Tabla de 10", numbers: [10,20,30,40,50,60,70,80,90,100] }
+        ];
+
+        // Variables del juego
+        let currentLevel = 1;
+        let currentTable = tables[0];
+        let currentQuestionIndex = 0;
+        let coins = 0;
+        let hearts = 0;
+        let answersGrid = [];
+        let correctAnswers = [];
+        let currentQuestion = "";
+        let currentA = 0;
+        let currentB = 0;
+
+        // Elementos DOM
+        const avatar = document.getElementById('avatar');
+        const questionEl = document.getElementById('question');
+        const answersContainer = document.getElementById('answers');
+        const feedbackEl = document.getElementById('feedback');
+        const heartsContainer = document.getElementById('hearts');
+        const coinsEl = document.getElementById('coins');
+        const heartsCountEl = document.getElementById('hearts-count');
+        const progressBar = document.getElementById('progress-bar');
+        const nextBtn = document.getElementById('next-level');
+        const levelNumberEl = document.getElementById('level-number');
+
+        // Hablar con la vocecita capibara (con español latino)
+        function speak(text) {
+            const synth = window.speechSynthesis;
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'es-419'; // español latino
+            utterance.rate = 0.95;
+            utterance.pitch = 1.1;
+            utterance.volume = 0.9;
+            synth.speak(utterance);
+        }
+
+        // Generar pregunta aleatoria
+        function generateQuestion() {
+            const max = currentTable.numbers.length;
+            let a = Math.floor(Math.random() * max);
+            let b = Math.floor(Math.random() * max);
+            while (a === b) b = Math.floor(Math.random() * max); // evitar misma pregunta dos veces
+            
+            currentA = currentTable.numbers[a];
+            currentB = currentTable.numbers[b];
+            currentQuestion = `${currentA} × ${currentB} = ?`;
+            return { a, b };
+        }
+
+        // Crear botones de respuesta
+        function createAnswerButtons() {
+            answersContainer.innerHTML = '';
+            answersGrid = [];
+            
+            const gridHTML = `
+                <div class="buttons">
+                    <button class="answer-btn" data-val="1">1</button>
+                    <button class="answer-btn" data-val="2">2</button>
+                    <button class="answer-btn" data-val="3">3</button>
+                    <button class="answer-btn" data-val="4">4</button>
+                    <button class="answer-btn" data-val="5">5</button>
+                    <button class="answer-btn" data-val="6">6</button>
+                    <button class="answer-btn" data-val="7">7</button>
+                    <button class="answer-btn" data-val="8">8</button>
+                    <button class="answer-btn" data-val="9">9</button>
+                    <button class="answer-btn" data-val="10">10</button>
+                </div>
+            `;
+            answersContainer.innerHTML = gridHTML;
+            
+            const buttons = answersContainer.querySelectorAll('.answer-btn');
+            buttons.forEach(btn => {
+                btn.addEventListener('click', () => handleAnswer(parseInt(btn.dataset.val)));
+            });
+        }
+
+        // Manejar respuesta
+        function handleAnswer(selected) {
+            const isCorrect = selected === currentA * currentB;
+            
+            // Feedback inmediato
+            feedbackEl.textContent = isCorrect ? "¡Muy bien, Capi! 🦫💕" : "¡Casi! Intenta de nuevo";
+            feedbackEl.className = `feedback ${isCorrect ? 'correct' : 'wrong'}`;
+            
+            if (isCorrect) {
+                hearts++;
+                coins += 3;
+                heartsCountEl.textContent = hearts;
+                coinsEl.textContent = coins;
+                
+                // Animación de corazón
+                const heart = document.createElement('span');
+                heart.textContent = '❤️';
+                heart.style.position = 'absolute';
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.top = '40vh';
+                heart.style.fontSize = '2rem';
+                heart.style.transition = 'all 2s linear';
+                document.body.appendChild(heart);
+                
+                setTimeout(() => {
+                    heart.remove();
+                }, 2200);
+                
+                // Avatar salta
+                avatar.style.animation = 'pop 0.8s';
+                setTimeout(() => avatar.style.animation = '', 1200);
+                
+                speak("¡Bien hecho! ¡Eres el mejor con las tablas!");
+            } else {
+                speak("¡Ups! Vamos a verlo de nuevo. La tabla de " + currentTable.name + " dice que " + currentA + " veces " + currentB + " es " + (currentA * currentB) + ". ¡Tú puedes!");
+            }
+            
+            // Actualizar barra
+            const progress = (currentQuestionIndex + 1) / 5 * 100;
+            progressBar.style.width = progress + '%';
+            
+            // Desactivar botones mientras se muestra feedback
+            setTimeout(() => {
+                feedbackEl.textContent = '';
+                createAnswerButtons();
+                
+                // Si ya son 5 preguntas
+                if (currentQuestionIndex >= 4) {
+                    showResult();
+                } else {
+                    // Siguiente pregunta
+                    currentQuestionIndex++;
+                    startNewQuestion();
+                }
+            }, 1400);
+        }
+
+        function startNewQuestion() {
+            const q = generateQuestion();
+            questionEl.textContent = currentQuestion;
+            createAnswerButtons();
+        }
+
+        function showResult() {
+            nextBtn.style.display = 'block';
+            nextBtn.onclick = nextLevel;
+            
+            if (hearts >= 4) {
+                speak("¡Nivel completado con 4 o 5 corazones! ¡Eres una capibara maestra!");
+            } else {
+                speak("¡Nivel completado! Mañana sigues practicando, ¡no te rindas!");
+            }
+        }
+
+        function nextLevel() {
+            currentLevel++;
+            currentQuestionIndex = 0;
+            coins += hearts * 5; // premio extra
+            hearts = 0;
+            heartsCountEl.textContent = hearts;
+            coinsEl.textContent = coins;
+            
+            if (currentLevel > 10) {
+                // Final del juego
+                speak("¡Felicidades! Has completado todos los niveles. Eres la mejor capibara de multiplicación del mundo 🦫✨");
+                setTimeout(() => {
+                    location.reload();
+                }, 4000);
+                return;
+            }
+            
+            currentTable = tables[currentLevel - 1];
+            levelNumberEl.textContent = currentLevel;
+            progressBar.style.width = '10%';
+            nextBtn.style.display = 'none';
+            
+            speak(`¡Empezamos el Nivel ${currentLevel}! La tabla de ${currentTable.name}. ¡Vamos, Capi!`);
+            currentQuestionIndex = 0;
+            startNewQuestion();
+        }
+
+        // Iniciar juego
+        function startGame() {
+            levelNumberEl.textContent = currentLevel;
+            coinsEl.textContent = coins;
+            heartsCountEl.textContent = hearts;
+            speak("¡Hola! Soy Capi, tu vocecita capibara. ¿Lista para aprender multiplicación? ¡Empecemos!");
+            currentQuestionIndex = 0;
+            startNewQuestion();
+        }
+
+        // Teclado para responder rápido (opcional)
+        document.addEventListener('keydown', (e) => {
+            if (document.getElementById('answers').innerHTML.includes('<button')) {
+                const key = parseInt(e.key);
+                if (key >= 1 && key <= 10) {
+                    const buttons = document.querySelectorAll('.answer-btn');
+                    buttons.forEach(btn => {
+                        if (parseInt(btn.textContent) === key) {
+                            btn.click();
+                        }
+                    });
+                }
+            }
+        });
+
+        // Iniciar todo
+        window.onload = function() {
+            createAnswerButtons();
+            startGame();
+        };
+    </script>
+</body>
+</html>
+```
